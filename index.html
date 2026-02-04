@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamConvert | Premium Video Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #050505 0%, #0a0a1a 50%, #1a0b2e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-color: #6366f1;
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 2rem;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 3rem;
+            background: linear-gradient(to bottom, #fff 40%, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .converter-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .url-section {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.2rem;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .status-badge {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .status-badge.visible {
+            opacity: 1;
+        }
+
+        .status-badge span {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .controls-panel {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select {
+            background: #111;
+            color: white;
+            border: 1px solid var(--glass-border);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .download-btn {
+            width: 100%;
+            margin-top: 1rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        .download-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        .download-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            color: #fca5a5;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .download-options {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            display: none;
+        }
+
+        .download-options.visible {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .download-options h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        .download-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .download-option:hover {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .download-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-info {
+            text-align: left;
+        }
+
+        .option-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .option-desc {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .option-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .option-btn:hover {
+            filter: brightness(1.2);
+        }
+
+        .footer {
+            margin-top: 2rem;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .download-option {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .option-info {
+                text-align: center;
+            }
+            .option-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Convert your Instagram and YouTube videos to MP4 or MP3</h1>
+
+        <div class="converter-card">
+            <div class="input-group">
+                <div class="url-section">
+                    <input type="text" id="videoUrl" placeholder="Paste video link here..." autocomplete="off">
+                    <div id="platformBadge" class="status-badge">
+                        Detected: <span id="platformName">—</span>
+                    </div>
+                </div>
+
+                <div class="controls-panel">
+                    <div class="control-row">
+                        <label>Format</label>
+                        <select id="format">
+                            <option value="mp4">MP4</option>
+                            <option value="mp3">MP3</option>
+                            <option value="wav">WAV</option>
+                            <option value="mkv">MKV</option>
+                            <option value="webm">WEBM</option>
+                            <option value="aac">AAC</option>
+                            <option value="flac">FLAC</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <label>Quality</label>
+                        <select id="quality">
+                            <option value="1080p">1080p</option>
+                            <option value="720p" selected>720p</option>
+                            <option value="480p">480p</option>
+                            <option value="360p">360p</option>
+                            <option value="240p">240p</option>
+                            <option value="144p">144p</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="download-btn" id="downloadBtn" onclick="handleDownload()">Download Now</button>
+
+            <div id="errorMessage" class="error-message"></div>
+
+            <div id="downloadOptions" class="download-options">
+                <h3>✓ Choose a Download Service</h3>
+                <div id="optionsContainer"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            minimal • dark • premium <br><br>
+            <strong>made by ramu</strong>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('videoUrl');
+        const platformBadge = document.getElementById('platformBadge');
+        const platformName = document.getElementById('platformName');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadOptions = document.getElementById('downloadOptions');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let detectedPlatform = null;
+        let currentUrl = '';
+
+        urlInput.addEventListener('input', (e) => {
+            const url = e.target.value.toLowerCase();
+            currentUrl = urlInput.value;
+            
+            downloadOptions.classList.remove('visible');
+            errorMessage.classList.remove('visible');
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                showPlatform('YouTube');
+                detectedPlatform = 'youtube';
+            } else if (url.includes('instagram.com')) {
+                showPlatform('Instagram');
+                detectedPlatform = 'instagram';
+            } else if (url === '') {
+                platformBadge.classList.remove('visible');
+                detectedPlatform = null;
+            } else {
+                showPlatform('Unknown');
+                detectedPlatform = null;
+            }
+        });
+
+        function showPlatform(name) {
+            platformName.textContent = name;
+            platformBadge.classList.add('visible');
+        }
+
+        function handleDownload() {
+            const url = urlInput.value.trim();
+            const format = document.getElementById('format').value;
+            const quality = document.getElementById('quality').value;
+
+            errorMessage.classList.remove('visible');
+            downloadOptions.classList.remove('visible');
+
+            if(!url) {
+                showError("Please paste a video link first!");
+                return;
+            }
+
+            if(!detectedPlatform) {
+                showError("Please enter a valid YouTube or Instagram URL");
+                return;
+            }
+
+            // Show download service options
+            showDownloadServices(url, format, quality);
+        }
+
+        function showDownloadServices(url, format, quality) {
+            optionsContainer.innerHTML = '';
+
+            let services = [];
+
+            if (detectedPlatform === 'youtube') {
+                const videoId = extractYouTubeId(url);
+                services = [
+                    {
+                        name: 'Y2Mate',
+                        desc: 'Fast & reliable YouTube downloader',
+                        url: `https://www.y2mate.com/youtube/${videoId}`
+                    },
+                    {
+                        name: 'SaveFrom.net',
+                        desc: 'Multiple quality options available',
+                        url: `https://en.savefrom.net/#url=${encodeURIComponent(url)}`
+                    },
+                    {
+                        name: 'YT5s',
+                        desc: 'Quick conversion to MP3/MP4',
+                        url: `https://yt5s.com/en?url=${encodeURIComponent(url)}`
+                    },
+                    {
+                        name: 'YTMP3',
+                        desc: 'Best for MP3 audio downloads',
+                        url: `https://ytmp3.nu/en?url=${encodeURIComponent(url)}`
+                    }
+                ];
+            } else if (detectedPlatform === 'instagram') {
+                services = [
+                    {
+                        name: 'DownloadGram',
+                        desc: 'Instagram video & photo downloader',
+                        url: `https://downloadgram.org/`
+                    },
+                    {
+                        name: 'InstaDownloader',
+                        desc: 'Fast Instagram content saver',
+                        url: `https://instadownloader.net/`
+                    },
+                    {
+                        name: 'SaveFrom.net',
+                        desc: 'Works for Instagram too',
+                        url: `https://en.savefrom.net/#url=${encodeURIComponent(url)}`
+                    },
+                    {
+                        name: 'SnapInsta',
+                        desc: 'Download Instagram videos easily',
+                        url: `https://snapinsta.app/`
+                    }
+                ];
+            }
+
+            services.forEach(service => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'download-option';
+                optionDiv.innerHTML = `
+                    <div class="option-info">
+                        <div class="option-name">${service.name}</div>
+                        <div class="option-desc">${service.desc}</div>
+                    </div>
+                    <a href="${service.url}" target="_blank" class="option-btn">
+                        Use ${service.name}
+                    </a>
+                `;
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            downloadOptions.classList.add('visible');
+        }
+
+        function extractYouTubeId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : '';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('visible');
+        }
+    </script>
+</body>
+</html>
